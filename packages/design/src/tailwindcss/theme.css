@@ -1,0 +1,181 @@
+/*
+ * @jsxu/design — Tailwind CSS v4 theme (light / dark)
+ *
+ * Usage (in the consumer's global css, after tailwind itself):
+ *
+ *   @import "tailwindcss";
+ *   @import "@jsxu/design/tailwindcss";
+ *
+ * Dark mode is class-based: toggle the `dark` class on <html>.
+ * The `dark:` variant is remapped below to follow that class.
+ *
+ * Token layers:
+ *   1. Static tokens (@theme)        — identical in both modes
+ *   2. Semantic tokens (:root/.dark) — flip between light and dark
+ *   3. Utility mapping (@theme inline)
+ *
+ * Interactive states (hybrid strategy):
+ *   primary / accent / danger get explicit -hover / -active tokens;
+ *   everything else falls back to opacity modifiers (e.g. bg-x/90).
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* 1. Static tokens — identical in both modes                          */
+/* ------------------------------------------------------------------ */
+
+@theme {
+  /* Brand palette */
+  --color-brand-50: oklch(0.97 0.02 250);
+  --color-brand-100: oklch(0.93 0.04 250);
+  --color-brand-200: oklch(0.87 0.07 250);
+  --color-brand-300: oklch(0.78 0.11 250);
+  --color-brand-400: oklch(0.68 0.15 250);
+  --color-brand-500: oklch(0.58 0.18 250);
+  --color-brand-600: oklch(0.5 0.19 250);
+  --color-brand-700: oklch(0.42 0.17 250);
+  --color-brand-800: oklch(0.36 0.14 250);
+  --color-brand-900: oklch(0.3 0.11 250);
+  --color-brand-950: oklch(0.22 0.08 250);
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Radius */
+  --radius-card: 0.75rem;
+  --radius-field: 0.5rem;
+
+  /* Elevation shadows (dark mode relies on surface color + border,
+     so shadows stay static) */
+  --shadow-card: 0 1px 3px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-popover: 0 4px 16px oklch(0 0 0 / 0.12), 0 2px 4px oklch(0 0 0 / 0.08);
+
+  /* Layer stack: dropdown < sticky < overlay < modal < popover < tooltip */
+  --z-index-dropdown: 1000;
+  --z-index-sticky: 1100;
+  --z-index-overlay: 1200;
+  --z-index-modal: 1300;
+  --z-index-popover: 1400;
+  --z-index-tooltip: 1500;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Semantic tokens — flip between light and dark                    */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: oklch(0.99 0.002 250);
+  --foreground: oklch(0.2 0.02 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 250);
+  --overlay: oklch(0 0 0 / 0.4);
+
+  /* Muted (static de-emphasis) vs accent (interactive hover/selected) */
+  --muted: oklch(0.96 0.006 250);
+  --muted-foreground: oklch(0.5 0.02 250);
+  --accent: oklch(0.95 0.012 250);
+  --accent-foreground: oklch(0.25 0.02 250);
+  --accent-hover: oklch(0.92 0.018 250);
+
+  /* Lines & focus */
+  --border: oklch(0.9 0.01 250);
+  --input: oklch(0.9 0.01 250);
+  --ring: var(--color-brand-500);
+
+  /* Interactive colors (light mode: hover/active go darker) */
+  --primary: var(--color-brand-600);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: var(--color-brand-700);
+  --primary-active: var(--color-brand-800);
+
+  --secondary: var(--color-brand-100);
+  --secondary-foreground: var(--color-brand-700);
+
+  /* Status colors */
+  --success: oklch(0.6 0.17 150);
+  --warning: oklch(0.72 0.16 80);
+  --danger: oklch(0.58 0.21 25);
+  --danger-hover: oklch(0.53 0.21 25);
+  --danger-active: oklch(0.48 0.2 25);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces: floating layers get lighter to express elevation */
+  --background: oklch(0.17 0.015 250);
+  --foreground: oklch(0.94 0.01 250);
+  --card: oklch(0.21 0.015 250);
+  --card-foreground: oklch(0.94 0.01 250);
+  --popover: oklch(0.24 0.015 250);
+  --popover-foreground: oklch(0.94 0.01 250);
+  --overlay: oklch(0 0 0 / 0.6);
+
+  --muted: oklch(0.26 0.015 250);
+  --muted-foreground: oklch(0.68 0.02 250);
+  --accent: oklch(0.29 0.02 250);
+  --accent-foreground: oklch(0.94 0.01 250);
+  --accent-hover: oklch(0.33 0.02 250);
+
+  --border: oklch(0.31 0.015 250);
+  --input: oklch(0.31 0.015 250);
+  --ring: var(--color-brand-400);
+
+  /* Interactive colors (dark mode: hover/active go lighter) */
+  --primary: var(--color-brand-500);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: var(--color-brand-400);
+  --primary-active: var(--color-brand-300);
+
+  --secondary: var(--color-brand-950);
+  --secondary-foreground: var(--color-brand-300);
+
+  --success: oklch(0.72 0.17 150);
+  --warning: oklch(0.8 0.16 80);
+  --danger: oklch(0.66 0.19 25);
+  --danger-hover: oklch(0.71 0.19 25);
+  --danger-active: oklch(0.75 0.18 25);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Map semantic tokens to utilities                                 */
+/* `inline` keeps utilities pointing at the raw vars, so values        */
+/* resolve where the class is used and flip correctly under `.dark`.   */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-overlay: var(--overlay);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-active: var(--danger-active);
+}
