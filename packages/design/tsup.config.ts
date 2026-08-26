@@ -4,7 +4,7 @@ export default defineConfig({
   entry: {
     'icons/index': 'src/icons/index.tsx',
     'components/index': 'src/components/index.ts',
-    'utils/index': 'src/utils/index.ts',
+    'utils/index': 'src/lib/utils.ts',
   },
   format: ['esm'],
   dts: true,

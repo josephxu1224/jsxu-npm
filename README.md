@@ -7,13 +7,20 @@
 | Package | 说明 | 引用方式 |
 | --- | --- | --- |
 | [`@jsxu/skills`](packages/skills) | Claude Code skills 沉淀 | `npx jsxu-skills install` |
-| [`@jsxu/design`](packages/design) | 设计系统（一个包，三个子路径入口） | `@jsxu/design/tailwindcss` · `@jsxu/design/icons` · `@jsxu/design/components` |
+| [`@jsxu/design`](packages/design) | 设计系统（token 对齐 shadcn/ui，官方组件经 npm 集中分发） | `@jsxu/design/tailwindcss` · `@jsxu/design/components` · `@jsxu/design/icons` · `@jsxu/design/utils` |
+
+## Apps（不发布，仅部署）
+
+| App | 说明 |
+| --- | --- |
+| [`apps/design`](apps/design) | 设计系统预览站（tokens / components / icons 三 tab + 明暗切换），Vercel 自动部署 |
 
 ## 开发
 
 ```bash
 pnpm install
-pnpm build        # 构建所有包
+pnpm dev          # 启动设计系统预览站（localhost:5173）
+pnpm build        # 构建所有 @jsxu/* 包
 pnpm typecheck
 ```
 

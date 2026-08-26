@@ -1,34 +1,9 @@
-export { cn } from '../utils/cn'
-export { Button, type ButtonProps } from './button'
-export { Switch, type SwitchProps } from './switch'
-export {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from './tooltip'
-export {
-  Popover,
-  PopoverAnchor,
-  PopoverClose,
-  PopoverContent,
-  PopoverTrigger,
-} from './popover'
-export {
-  Modal,
-  ModalClose,
-  ModalContent,
-  ModalDescription,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-  ModalTrigger,
-} from './modal'
-export {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownLabel,
-  DropdownSeparator,
-  DropdownTrigger,
-} from './dropdown'
+// Official shadcn components (vendored via `pnpm dlx shadcn add`, style: radix-maia).
+// To sync with upstream: `pnpm dlx shadcn diff` / `add <name> --overwrite`, then release.
+export * from './ui/button'
+export * from './ui/dialog'
+export * from './ui/dropdown-menu'
+export * from './ui/popover'
+export * from './ui/switch'
+export * from './ui/tooltip'
+export { cn } from '../lib/utils'
