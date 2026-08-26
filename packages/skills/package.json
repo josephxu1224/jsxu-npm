@@ -1,0 +1,29 @@
+{
+  "name": "@jsxu/skills",
+  "version": "0.0.0",
+  "description": "jsxu's reusable Claude Code skills, distributed via npm",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "jsxu-skills": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "skills"
+  ],
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "typecheck": "node -e \"process.exit(0)\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josephxu1224/jsxu-npm.git",
+    "directory": "packages/skills"
+  }
+}
