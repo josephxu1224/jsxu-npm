@@ -2,9 +2,9 @@
 
 ## 读取与派生
 
-已有 API slice 以项目规定的方式提供 baseQuery、认证和错误形状。将新增 endpoint 注入相同 API slice，除非保留独立缓存确实有业务理由。
+先确定项目由谁保存实体结果。RTK Query 已承担实体缓存时，复用对应的查询、selector 和更新策略。若它只负责发起请求、订阅与刷新，由其他 slice 或实体 store 保存权威数据，则继续使用该数据源的公开 selector 和写入流程。新增 endpoint 沿用已有 API slice、baseQuery、认证和错误形状。
 
-当组件直接需要查询结果时，使用项目的查询 hook。需要在 selector 组合多域数据时，固定参数的 `endpoints.getItem.select(arg)` 在模块级创建一次。动态参数使用稳定的 selector 实例或项目已有的选择方式，避免在每次 selector 计算中重新创建实例。
+RTK Query 缓存是实体数据源且组件需要直接消费查询结果时，使用项目的查询 hook。需要在 selector 组合多域数据时，固定参数的 `endpoints.getItem.select(arg)` 在模块级创建一次。动态参数使用稳定的 selector 实例或项目已有的选择方式，避免在每次 selector 计算中重新创建实例。
 
 ```ts
 const selectItemsResult = itemsApi.endpoints.getItems.select(undefined)
@@ -15,7 +15,7 @@ export const selectItemsSummary = createSelector(selectItemsResult, (query) => (
 }))
 ```
 
-调用方使用查询 hook 或应用已存在的订阅启动请求。selector 只读取缓存。依赖认证、配置或参数的查询按项目方式使用 `skip` 或 `skipToken`。展示时保留状态和数据的区别，按是否已有上次结果决定刷新期间的界面。
+调用方使用查询 hook 或应用已存在的订阅启动请求。端点 selector 只读取 RTK Query 缓存，业务 selector 按项目约定读取相应的数据源。按项目的完整就绪条件处理认证、配置和参数，再使用 `skip` 或 `skipToken`。展示时保留状态和数据的区别，按是否已有上次结果决定刷新期间的界面。
 
 ## 写入后的缓存
 
@@ -25,7 +25,7 @@ export const selectItemsSummary = createSelector(selectItemsResult, (query) => (
 
 ## 从请求适配到 React 消费
 
-以下是一个用户会话内的列表 feature 示例。复用目标仓库的 `api`、请求适配器、认证机制、类型化 hooks 和视图组件。示例中的 `itemRequests` 返回现有 baseQuery 支持的请求描述，由适配器决定实际地址、参数和凭证。会话标识用于隔离缓存和写入，使用非敏感值。
+以下以 RTK Query 缓存为实体数据源，示范用户会话内的列表 feature。复用目标仓库的 `api`、请求适配器、认证机制、类型化 hooks 和视图组件。已有实体由其他 store 管理时，沿用它的 selector 和更新路径。示例中的 `itemRequests` 返回现有 baseQuery 支持的请求描述，由适配器决定实际地址、参数和凭证。会话标识用于隔离缓存和写入，使用非敏感值。
 
 ### 注册端点与缓存
 
