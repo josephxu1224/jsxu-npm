@@ -1,7 +1,7 @@
 {
   "name": "@jsxu/skills",
   "version": "0.0.0",
-  "description": "jsxu's reusable Claude Code skills, distributed via npm",
+  "description": "jsxu's reusable skills for coding agents, distributed via npm",
   "type": "module",
   "license": "MIT",
   "bin": {
