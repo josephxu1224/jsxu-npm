@@ -22,4 +22,4 @@ description: 在已有 Redux Toolkit 项目中新增或改动状态 feature，�
 5. 按项目脚本验证 feature 行为、失败与重试、选择器结果、会话切换以及 UI 状态。缓存变更覆盖成功、失败和相关列表或详情视图。
 
 - [分层、目录和会话规则](references/feature-patterns.md)用于规划 feature、写 reducer 和注册监听。
-- [RTK Query 写法与测试](references/rtk-query.md)用于订阅、派生、写入缓存和异常处理。
+- [RTK Query 写法与测试](references/rtk-query.md)提供从请求适配、端点与 store 注册到 React 消费和会话隔离测试的完整示例。

@@ -46,6 +46,40 @@ function PanelBody(props: PanelBodyProps) {
 
 这里的视图组件和 `PanelBodyProps` 来自当前实现，状态假定是封闭的可辨识联合。运行时输入可超出联合时，应在边界校验或提供兜底分支。
 
+## 包装组件的透传契约
+
+示例适用于项目通过 `forwardRef` 转发原生按钮 ref 的写法。按目标仓库声明的 React 支持范围选择入口。已有包装组件应保持原有默认行为和事件顺序。
+
+```tsx
+import { forwardRef, type ComponentPropsWithoutRef } from 'react'
+
+type ActionButtonProps = ComponentPropsWithoutRef<'button'> & {
+  onAction?: () => void
+}
+
+const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
+  function ActionButton(props, ref) {
+    const { onAction, onClick, type = 'button', ...buttonProps } = props
+
+    return (
+      <button
+        {...buttonProps}
+        ref={ref}
+        type={type}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) onAction?.()
+        }}
+      />
+    )
+  },
+)
+
+export { ActionButton }
+```
+
+此例将原生属性和 ARIA 属性透传给实际按钮，先执行调用方的事件，并保留 `preventDefault()` 的取消语义。替换现有包装组件时，按原契约决定默认 `type`、事件合并顺序、禁用行为及 ref 的目标元素。涉及公共组件时，在包声明支持的最低 React 版本验证实际 DOM ref 与聚焦。若项目允许 slot 或触发器组合，再测一条该组合的交互链路。
+
 ## 迁移检查
 
 - 对组件名、当前 import 路径和 re-export 分别搜索。检查 Storybook、文档示例、懒加载入口和测试 mock。
