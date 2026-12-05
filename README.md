@@ -6,7 +6,7 @@
 
 | Package | 说明 | 引用方式 |
 | --- | --- | --- |
-| [`@jsxu/skills`](packages/skills) | Claude Code skills 沉淀 | `npx jsxu-skills install` |
+| [`@jsxu/skills`](packages/skills) | Claude Code skills 沉淀 | `npx @jsxu/skills install` |
 | [`@jsxu/design`](packages/design) | 设计系统（token 对齐 shadcn/ui，官方组件经 npm 集中分发） | `@jsxu/design/tailwindcss` · `@jsxu/design/components` · `@jsxu/design/icons` · `@jsxu/design/utils` |
 
 ## Apps（不发布，仅部署）

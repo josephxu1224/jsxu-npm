@@ -4,7 +4,7 @@ import { Section } from '../app'
 
 // 自动遍历 icons 入口的全部导出，新增图标零改动出现在这里
 const entries = Object.entries(Icons).filter(
-  ([name, value]) => name.endsWith('Icon') && typeof value === 'function',
+  ([name, value]) => /^[A-Z].*Icon$/.test(name) && typeof value === 'function',
 ) as [string, (props: IconProps) => React.ReactNode][]
 
 export function IconsTab() {

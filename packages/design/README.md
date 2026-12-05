@@ -15,6 +15,8 @@ pnpm add @jsxu/design
 | `@jsxu/design/icons` | SVG 图标组件 + `createIcon` 工厂 |
 | `@jsxu/design/utils` | `cn`（clsx + tailwind-merge） |
 
+React 组件要求 `react` 和 `react-dom` 版本均为 19.x。
+
 ## Tailwind 主题（Tailwind CSS v4）
 
 在全局 css 中（三行）：
