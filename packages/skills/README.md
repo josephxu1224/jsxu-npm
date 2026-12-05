@@ -35,6 +35,20 @@ npx @jsxu/skills list
 npx @jsxu/skills help
 ```
 
+## 前端技能
+
+| 技能 | 用途 |
+| --- | --- |
+| `react-component-style` | 按仓库约定编写、修改和评审 React TSX 组件 |
+| `redux-store-feature` | 设计 Redux Toolkit feature、选择器、查询缓存和会话清理 |
+| `split-feature-component` | 拆分复杂 React 功能，保留交互与对外契约 |
+| `page-i18n-translate` | 按项目语言资源组织页面文案并验证切换语言 |
+| `figma-to-next-ui` | 根据用户指定的设计还原页面，映射仓库组件和 token |
+| `collect-figma-icon` | 比对并整理现有库缺失的 Figma 图标 |
+| `ui-prototype-exploration` | 复用仓库设计系统搭建可操作原型 |
+
+技能优先遵循使用方仓库的设计系统、组件库和开发约定。带有 `references/` 的技能在各自目录内提供可选示例和实现参考。
+
 ## 新增 skill
 
 在 `skills/<skill-name>/SKILL.md` 下新建文件，frontmatter 包含 `name` 和 `description`，CLI 会自动收录。

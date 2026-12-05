@@ -1,0 +1,53 @@
+# React TSX 组件约定
+
+## 文件结构
+
+无明确规则时，可按 imports、props 类型、组件实现、组件导出组织文件。组件名加 `Props` 便于多组件文件阅读和跨文件搜索。外部需要引用的类型和组件才加入公开导出。局部子件可与主组件共置，独立复用后再抽文件。
+
+```tsx
+import type { ReactNode } from 'react'
+
+type PanelFrameProps = {
+  children: ReactNode
+  className?: string
+}
+
+function PanelFrame(props: PanelFrameProps) {
+  const { children, className } = props
+  return <div className={className}>{children}</div>
+}
+
+export { PanelFrame }
+```
+
+项目明确采用默认导出时，可将最后一行替换成 `export default PanelFrame`。若同一项目约定主组件统一 memo，则使用 `export default memo(PanelFrame)` 并导入 `memo`。沿用仓库已有的编译器和性能策略。内联 JSX、对象或回调等 props 每次都变时，浅比较可能达不到预期收益。
+
+派生原生属性时先命名类型，再合并或遮蔽字段。例如 `type ActionProps = Omit<ComponentProps<'button'>, 'onClick'> & { onAction: () => void }`。明确受控值、默认值和事件语义。包装可聚焦组件时，核对目标 React 版本和组件组合的 DOM ref 契约。
+
+## 条件渲染
+
+- 顶层特殊情况优先提前返回，保持每次渲染的 Hook 调用顺序一致。只有可选分支用布尔条件，例如 `errors.length > 0 && <ErrorHint />`。
+- 多个互斥变体使用提前返回或 `switch`。对开放的输入提供实际可用的兜底；封闭的 TypeScript 联合类型可以用穷尽性检查保护新增分支。
+- JSX 树内部有多分支时，提取接收明确输入的渲染子组件。纯计算的复杂分支提取为具名函数，使输入输出可独立测试。
+
+```tsx
+function PanelBody(props: PanelBodyProps) {
+  const { state } = props
+  switch (state.kind) {
+    case 'loading':
+      return <LoadingView />
+    case 'error':
+      return <ErrorView message={state.message} />
+    case 'ready':
+      return <PanelContent items={state.items} />
+  }
+}
+```
+
+这里的视图组件和 `PanelBodyProps` 来自当前实现，状态假定是封闭的可辨识联合。运行时输入可超出联合时，应在边界校验或提供兜底分支。
+
+## 迁移检查
+
+- 对组件名、当前 import 路径和 re-export 分别搜索。检查 Storybook、文档示例、懒加载入口和测试 mock。
+- 默认与具名导出的转换应更新直接 import 和 barrel。公开包消费者无法一起迁移时，保留兼容导出或按项目流程处理 API 变更。
+- 核对默认 props、事件、ref 转发、ARIA 属性、禁用态和 Hook 顺序。使用目标仓库的类型检查、组件测试和相关构建验证。
