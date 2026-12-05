@@ -4,13 +4,13 @@
 
 ## 安装
 
-默认安装到当前目录的 `.agent/skills/`。使用 `--global` 时，默认安装到 `~/.agent/skills/`。
+在终端运行 `install` 后，输入编号选择平台。直接回车会安装到当前目录的 `.agent/skills/`。使用 `--global` 时，回车会安装到 `~/.agent/skills/`。
 
 ```bash
 npx @jsxu/skills install
 ```
 
-用 `--platform` 选择 Agent 平台。加 `--global` 使用该平台的个人技能目录。
+脚本可以传入 `--platform`，直接安装到指定平台的目录。加 `--global` 使用该平台的个人技能目录。非交互环境省略 `--platform` 时会直接使用默认目录。
 
 ```bash
 npx @jsxu/skills install --platform claude-code

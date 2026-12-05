@@ -2,17 +2,18 @@
 import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const skillsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills')
 const defaultDirectory = '.agent/skills'
 const platforms = new Map([
-  ['claude-code', { project: '.claude/skills' }],
-  ['codex', { project: '.agents/skills' }],
-  ['antigravity', { project: '.agents/skills', personal: '.gemini/config/skills' }],
-  ['cursor', { project: '.cursor/skills' }],
-  ['copilot', { project: '.github/skills', personal: '.copilot/skills' }],
+  ['claude-code', { label: 'Claude Code', project: '.claude/skills' }],
+  ['codex', { label: 'Codex', project: '.agents/skills' }],
+  ['antigravity', { label: 'Antigravity', project: '.agents/skills', personal: '.gemini/config/skills' }],
+  ['cursor', { label: 'Cursor', project: '.cursor/skills' }],
+  ['copilot', { label: 'GitHub Copilot', project: '.github/skills', personal: '.copilot/skills' }],
 ])
 const aliases = new Map([
   ['claude', 'claude-code'],
@@ -22,6 +23,7 @@ const aliases = new Map([
 const platformNames = [...platforms.keys()].join(', ')
 const usage = `Usage: jsxu-skills list | install [--platform <name>] [--global] [--force]
 
+Install prompts for a platform in an interactive terminal unless --platform is supplied.
 Default directory: ${defaultDirectory}
 Platforms: ${platformNames}
 Aliases: claude, anti, github-copilot`
@@ -32,7 +34,40 @@ function bundledSkills() {
     .map((entry) => entry.name)
 }
 
-function install(args) {
+async function choosePlatform(global) {
+  const options = [...platforms]
+  const terminal = createInterface({ input: process.stdin, output: process.stdout })
+  terminal.on('SIGINT', () => {
+    process.exitCode = 130
+    terminal.close()
+  })
+
+  const defaultPath = global ? `~/${defaultDirectory}` : defaultDirectory
+  try {
+    console.log('Select an agent platform')
+    for (const [index, [, platform]] of options.entries()) {
+      console.log(`  ${index + 1}. ${platform.label}`)
+    }
+    terminal.setPrompt(`Choose 1–${options.length}, or press Enter for ${defaultPath} > `)
+    terminal.prompt()
+
+    for await (const line of terminal) {
+      const answer = line.trim()
+      if (!answer) return undefined
+
+      const option = options[Number(answer) - 1]
+      if (option) return option[0]
+
+      console.log(`Enter a number from 1 to ${options.length}, or press Enter for the default.`)
+      terminal.prompt()
+    }
+  } finally {
+    terminal.close()
+  }
+  return null
+}
+
+async function install(args) {
   const { values } = parseArgs({
     args,
     options: {
@@ -47,12 +82,17 @@ function install(args) {
     return
   }
 
-  const selection = values.platform?.trim().toLowerCase().replace(/\s+/g, '-')
+  const selected = values.platform === undefined && process.stdin.isTTY && process.stdout.isTTY
+    ? await choosePlatform(values.global)
+    : values.platform
+  if (selected === null) return
+
+  const selection = selected?.trim().toLowerCase().replace(/\s+/g, '-')
   const directories = selection === undefined
     ? { project: defaultDirectory }
     : platforms.get(aliases.get(selection) ?? selection)
   if (!directories) {
-    throw new Error(`Unknown platform ${JSON.stringify(values.platform)}. Choose one of: ${platformNames}.`)
+    throw new Error(`Unknown platform ${JSON.stringify(selected)}. Choose one of: ${platformNames}.`)
   }
 
   const { project, personal = project } = directories
@@ -72,7 +112,7 @@ if (command === 'list') {
   for (const name of bundledSkills()) console.log(name)
 } else if (command === 'install') {
   try {
-    install(args)
+    await install(args)
   } catch (error) {
     console.error(`jsxu-skills: ${error.message}`)
     process.exitCode = 1
