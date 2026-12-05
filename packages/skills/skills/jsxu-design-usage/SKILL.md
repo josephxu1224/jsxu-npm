@@ -18,7 +18,7 @@ API 与 shadcn 官方文档完全一致。
 
 ## 接入流程（新项目三步）
 
-1. 安装（react / react-dom / tailwindcss>=4 是 peer，需项目自备）：
+1. 安装（React 组件要求 `react` 和 `react-dom` 19.x，主题要求 Tailwind CSS v4）：
 
 ```bash
 pnpm add @jsxu/design

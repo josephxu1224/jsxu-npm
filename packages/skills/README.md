@@ -16,6 +16,9 @@ npx @jsxu/skills install
 npx @jsxu/skills install --global
 ```
 
+安装会保留已有文件，并补齐缺失文件。要用包内版本覆盖同名文件，运行
+`npx @jsxu/skills install --force`。全局安装可以同时传入 `--global`。
+
 查看包含哪些 skills：
 
 ```bash

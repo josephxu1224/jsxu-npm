@@ -1,6 +1,6 @@
 import { createIcon } from './create-icon'
 
-export type { IconProps } from './create-icon'
+export { createIcon, type IconProps } from './create-icon'
 
 export const ArrowRightIcon = createIcon(
   'ArrowRightIcon',
