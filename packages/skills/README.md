@@ -39,6 +39,7 @@ npx @jsxu/skills help
 
 | 技能 | 用途 |
 | --- | --- |
+| `frontend-architecture-design` | 按项目复杂度设计前端目录、功能模块、跨页复用和数据归属 |
 | `react-component-style` | 按仓库约定编写、修改和评审 React TSX 组件 |
 | `redux-store-feature` | 设计 Redux Toolkit feature、选择器、查询缓存和会话清理 |
 | `split-feature-component` | 拆分复杂 React 功能，保留交互与对外契约 |
