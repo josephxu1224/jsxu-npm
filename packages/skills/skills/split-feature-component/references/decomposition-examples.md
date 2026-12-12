@@ -18,40 +18,47 @@ TaskList.tsx
 
 原组件按范围读取分页结果，行菜单根据任务状态和允许的操作生成。用户提交“完成”后先看到进行中，服务确认后才改变完成状态。查询、操作和大量行 JSX 混在一起，修改菜单规则时很难看出哪些逻辑会触发请求。
 
-**保留无后缀导入。** 假设原调用方使用 `import TaskList from './TaskList'`，仓库的构建和测试都支持目录入口。将原文件移入同名目录后，按仓库惯例用 `index.ts` 保留默认导出和原有的 props 类型。
+**保留无后缀导入。** 假设原调用方使用 `import TaskList from './TaskList'`，构建和测试都支持目录入口，仓库没有其他命名要求。将原组件迁入 `TaskList/index.tsx`，直接保留默认导出和原有的 props 类型。
 
 ```text
 TaskList/
-├── index.ts           # 保留原公开入口
-├── TaskList.tsx       # 组合列表、空态、分页和行操作
+├── index.tsx          # TaskList 组合列表、空态、分页和行操作
 ├── useTaskList.ts     # 沿用当前范围的查询、完成操作与反馈
 ├── buildRowMenu.ts    # 根据任务状态和允许的操作返回菜单项
 └── TaskRow.tsx        # 显示行和菜单，触发传入的动作
 ```
 
-```ts
-// TaskList/index.ts
-export { default } from './TaskList'
-export type { TaskListProps } from './TaskList'
+**取舍。** 先提取纯菜单计算与行视图，再把原有列表逻辑收进 Hook，仍在列表入口调用。菜单项只描述可用操作，选择菜单项时由原操作入口提交。以下假设原有 `scope` 为字符串，仅展示列表与行的连接，省略原有加载、空态和分页分支。
+
+```tsx
+// TaskList/index.tsx
+import TaskRow from './TaskRow'
+import { buildRowMenu } from './buildRowMenu'
+import { useTaskList } from './useTaskList'
+
+export type TaskListProps = { scope: string }
+
+function TaskList({ scope }: TaskListProps) {
+  const { rows, pendingIds, complete } = useTaskList(scope)
+  return (
+    <>
+      {rows.map((row) => (
+        <TaskRow
+          key={row.id}
+          title={row.title}
+          items={buildRowMenu(row.status, row.allowedActions)}
+          pending={pendingIds.has(row.id)}
+          onComplete={() => complete(row.id)}
+        />
+      ))}
+    </>
+  )
+}
+
+export default TaskList
 ```
 
 验证原有直接导入和类型导入仍可使用。若原来还通过 `import('./TaskList')` 懒加载，确认加载结果仍提供同一个默认组件。已有公共入口能覆盖这些调用时，沿用原入口即可。
-
-**取舍。** 先提取纯菜单计算与行视图，再把原有列表逻辑收进 Hook，仍在列表入口调用。Hook 可返回行数据、分页信息、提交状态、重试和完成动作。菜单项只描述可用操作，选择菜单项时由原操作入口提交。下面展示单行的连接方式，省略原有加载和分页分支。
-
-```tsx
-// TaskList 内部，scope 由调用方传入
-const { rows, pendingIds, complete } = useTaskList(scope)
-const taskRows = rows.map((row) => (
-  <TaskRow
-    key={row.id}
-    title={row.title}
-    items={buildRowMenu(row.status, row.allowedActions)}
-    pending={pendingIds.has(row.id)}
-    onComplete={() => complete(row.id)}
-  />
-))
-```
 
 **停止与验证。** 行视图只需值和回调，菜单规则可以独立测试。分页仍是简单透传时留在入口。核对切页返回时的缓存表现、不同任务的菜单项和重复点击行为。延迟成功回执，确认行仍按原时机更新。模拟失败，核对原反馈和重试路径，保留原先的确认策略。
 
@@ -59,31 +66,33 @@ const taskRows = rows.map((row) => (
 
 筛选条件由 URL 管理，页面预加载列表和部分详情。跨页选择已有共享状态，批量提交由独立于弹窗的命令处理。原命令会乐观更新，关闭弹窗后继续提交，并按每项结果恢复失败项。行操作、筛选和批量确认各有交互与失败流程，单个入口已难以追踪它们的生命周期。
 
-**保留显式文件入口。** 本例仓库将 TSX 编译为 JavaScript，调用方使用 `import { TaskList } from './TaskList.js'`。保留原位置的 `TaskList.tsx` 转发具名导出，目录内的同名文件负责组合。这里的扩展名和导出形式沿用本例仓库的约定。
+**保留显式文件入口。** 本例仓库将 TSX 编译为 JavaScript，调用方使用 `import { TaskList } from './TaskList.js'`。外部继续使用原文件的具名导出。新建的业务目录用 `index.tsx` 组合子组件，内部导入按本例的解析规则显式写出 `index.js`。
 
 ```text
 TaskList.tsx               # 原路径，保留具名导出
 TaskList/
-├── TaskList.tsx           # 组合实现
+├── index.tsx              # TaskList 组合各业务块
 ├── TaskToolbar/
-│   ├── TaskToolbar.tsx
+│   ├── index.tsx          # TaskToolbar
 │   └── useTaskFilters.ts
 ├── TaskRow/
-│   ├── TaskRow.tsx
+│   ├── index.tsx          # TaskRow
 │   ├── TaskRowView.tsx
 │   └── buildRowMenu.ts
 ├── TaskBulkActions/
-│   ├── TaskBulkActions.tsx
+│   ├── index.tsx          # TaskBulkActions
 │   └── useBulkActions.ts
 └── TaskDialogs/
-    ├── TaskDialogs.tsx
+    ├── index.tsx          # TaskDialogs
     └── useTaskDialogs.ts
 ```
 
+各组合入口使用与目录同名的具名函数并默认导出。例如 `TaskToolbar/index.tsx` 定义 `function TaskToolbar` 并写 `export default TaskToolbar`。列表入口通过 `import TaskToolbar from './TaskToolbar/index.js'` 引入它。原路径将列表的默认导出转为调用方已有的具名导出。
+
 ```ts
 // TaskList.tsx
-export { TaskList } from './TaskList/TaskList.js'
-export type { TaskListProps } from './TaskList/TaskList.js'
+export { default as TaskList } from './TaskList/index.js'
+export type { TaskListProps } from './TaskList/index.js'
 ```
 
 从原路径验证具名组件和类型导入，并加载构建产物确认转发目标正确。若原文件仍适合负责组合，也可只将内部业务块移入目录，省去转发层。
