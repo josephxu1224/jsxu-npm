@@ -17,7 +17,9 @@
 
 ## 应用与路由树
 
-下面的 TSX 片段按注释标明归属文件，省略项目内部导入。`useSession()` 代表仓库已有会话入口，返回恢复中、恢复失败、访客或已登录状态。示例用已有的非敏感会话标识 `session.scope` 判断浮层来源是否仍有效。项目已有路由状态管理时沿用其判定方式。
+下面的 TSX 片段按注释标明归属文件，省略项目内部导入和各文件末尾的导出。沿用仓库和路由框架约定。缺少约定时，各文件主组件分别从 React 引入 `memo` 并在末尾默认导出，例如 `routes/tree.tsx` 写 `export default memo(AppRoutes)`。同文件的 `LoginEntry`、`LoginVisit` 和 `TaskOverlay` 是私有组件，无需导出或额外包裹。
+
+`useSession()` 代表仓库已有会话入口，返回恢复中、恢复失败、访客或已登录状态。示例用已有的非敏感会话标识 `session.scope` 判断浮层来源是否仍有效。项目已有路由状态管理时沿用其判定方式。
 
 ```tsx
 import { useState } from 'react'
@@ -118,7 +120,10 @@ function LoginEntry() {
   return <LoginVisit signedIn={session.status === 'ready'} />
 }
 
-function LoginVisit({ signedIn }: { signedIn: boolean }) {
+type LoginVisitProps = { signedIn: boolean }
+
+function LoginVisit(props: LoginVisitProps) {
+  const { signedIn } = props
   const location = useLocation()
   const [arrivedSignedIn] = useState(signedIn)
   const returnTo = resolveReturnTo(location.state?.returnTo)
@@ -187,7 +192,10 @@ function ConnectPage() {
 
 ```tsx
 // pages/TasksPage.tsx 内的任务链接
-function TaskLink({ taskId }: { taskId: string }) {
+type TaskLinkProps = { taskId: string }
+
+function TaskLink(props: TaskLinkProps) {
+  const { taskId } = props
   const { pathname, search, hash } = useLocation()
   const session = useSession()
   const to = '/tasks/' + encodeURIComponent(taskId)

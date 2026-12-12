@@ -67,7 +67,7 @@ src/
 │   ├── TaskDetail.tsx          # 整页和浮层共用的详情业务
 │   ├── TaskDetailDialog.tsx    # 从列表打开时的对话框与关闭行为
 │   ├── TaskList/
-│   │   ├── TaskList.tsx        # 组合列表与批量操作区
+│   │   ├── index.tsx           # TaskList 组合列表与批量操作区
 │   │   ├── useTaskList.ts      # 通过 Store 订阅数据和提交操作
 │   │   ├── TaskBulkActions.tsx # 批量操作区的独立业务流程
 │   │   ├── buildRowMenu.ts     # 根据输入计算菜单项的纯函数
@@ -104,4 +104,6 @@ src/
 | 列表的订阅、行视图和操作开始独立变化 | 将该容器扩为目录，保留稳定的对外入口。简单的活动容器继续使用单文件 |
 | 多个消费者需要同一份数据 | 先复用已有查询或状态模块。共享读写逻辑增长后，再按数据归属细分文件 |
 
-这些变化可以独立发生。例如一个应用可以同时使用 `routes.ts`、`layout.tsx` 和模块化的 `containers/TaskList/`。将单文件迁入目录时，检查原有导入路径和大小写，按项目模块解析规则保留公开入口。
+这些变化可以独立发生。例如一个应用可以同时使用 `routes.ts`、`layout.tsx` 和模块化的 `containers/TaskList/`。本例从单文件迁入 `containers/TaskList/index.tsx`，函数名保持 `TaskList`，文件末尾仍写 `export default memo(TaskList)`。独立的 `TaskRow.tsx` 同理导出 `memo(TaskRow)`。
+
+迁移时用原调用方验证大小写、类型导入与懒加载。若解析规则要求显式文件路径，保留原文件组合或转发到具体实现。已有具名导出、聚合入口或包子路径时优先保留，避免为统一示例改动消费者。

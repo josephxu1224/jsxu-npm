@@ -15,7 +15,7 @@
 
 | 职责 | 示例文件 | 边界 |
 | --- | --- | --- |
-| 组合入口 | `TaskList.tsx` | 组合列表、空态与批量操作区，沿用已有的选中状态和操作入口 |
+| 组合入口 | `index.tsx` | 由 `TaskList` 组合列表、空态与批量操作区，沿用已有的选中状态和操作入口 |
 | 功能 Hook | `useTaskList.ts` | 暴露当前范围的行数据、加载反馈、重试和完成动作。跨视图的写入协调与恢复留在 Store |
 | 纯计算 | `buildRowMenu.ts` | 根据任务状态和允许的操作生成菜单项，可脱离 React 和网络验证 |
 | 行视图 | `TaskRow.tsx` | 接收值和回调，处理展示与局部交互。可按仓库约定在渲染时解析译文 |
@@ -29,7 +29,7 @@
 
 ## 两个页面复用同一个业务容器
 
-沿用[大型应用目录示例](directory-patterns.md)。`pages/TasksPage.tsx` 和 `pages/ProjectPage.tsx` 都使用 `containers/TaskList/TaskList.tsx`。页面传入数据范围和打开任务的回调，容器通过同目录的 `useTaskList.ts` 处理分页、勾选完成和失败重试。
+沿用[大型应用目录示例](directory-patterns.md)。`pages/TasksPage.tsx` 和 `pages/ProjectPage.tsx` 都使用 `containers/TaskList/index.tsx` 默认导出的 `memo(TaskList)`。页面传入数据范围和打开任务的回调，容器通过同目录的 `useTaskList.ts` 处理分页、勾选完成和失败重试。
 
 ```tsx
 // TasksPage 内的列表区块

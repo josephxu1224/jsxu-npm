@@ -1,6 +1,6 @@
 # 同一个任务列表的三种拆分粒度
 
-按当前功能选择最接近的案例。三个案例各自描述已有行为，文件名仅作示意。目录树展示功能内部，外部调用方继续使用原公开入口。
+按当前功能选择最接近的案例。三个案例各自描述已有行为，文件名仅作示意。优先沿用仓库已有规范。以下假设主组件已采用 `memo`，拆分前后保留原有公开入口。
 
 ## 简单列表：保留单文件
 
@@ -10,7 +10,7 @@
 TaskList.tsx
 ```
 
-**取舍。** 加载和导航都已有负责人。若行内标题难读，可先在同文件提取具名行视图，保留原按钮、可访问名称和回调。直接从入口就能看出数据来源和点击去向时即可停止，无需新增 Store、查询 Hook 或目录。
+**取舍。** 加载和导航都已有负责人。若行内标题难读，可先在同文件提取私有行视图，保留原按钮、可访问名称和回调。文件末尾只写 `export default memo(TaskList)`，私有行视图不导出也不套 `memo`。直接从入口就能看出数据来源和点击去向时即可停止，无需新增 Store、查询 Hook 或目录。
 
 **验证。** 对比空列表和有数据时的展示。用键盘打开第二项，核对原回调只收到一次该项 ID。列表继续消费加载器结果，没有新增请求。
 
@@ -32,13 +32,15 @@ TaskList/
 
 ```tsx
 // TaskList/index.tsx
+import { memo } from 'react'
 import TaskRow from './TaskRow'
 import { buildRowMenu } from './buildRowMenu'
 import { useTaskList } from './useTaskList'
 
 export type TaskListProps = { scope: string }
 
-function TaskList({ scope }: TaskListProps) {
+function TaskList(props: TaskListProps) {
+  const { scope } = props
   const { rows, pendingIds, complete } = useTaskList(scope)
   return (
     <>
@@ -55,10 +57,10 @@ function TaskList({ scope }: TaskListProps) {
   )
 }
 
-export default TaskList
+export default memo(TaskList)
 ```
 
-验证原有直接导入和类型导入仍可使用。若原来还通过 `import('./TaskList')` 懒加载，确认加载结果仍提供同一个默认组件。已有公共入口能覆盖这些调用时，沿用原入口即可。
+`TaskRow` 已成为 `TaskRow.tsx` 的主组件，文件末尾写 `export default memo(TaskRow)`。示例中的 `TaskListProps` 原本就供外部使用。验证原有直接导入和类型导入仍可使用。若原来还通过 `import('./TaskList')` 懒加载，确认加载结果仍提供同一个默认组件。已有公共入口能覆盖这些调用时，沿用原入口即可。
 
 **停止与验证。** 行视图只需值和回调，菜单规则可以独立测试。分页仍是简单透传时留在入口。核对切页返回时的缓存表现、不同任务的菜单项和重复点击行为。延迟成功回执，确认行仍按原时机更新。模拟失败，核对原反馈和重试路径，保留原先的确认策略。
 
@@ -87,7 +89,7 @@ TaskList/
     └── useTaskDialogs.ts
 ```
 
-各组合入口使用与目录同名的具名函数并默认导出。例如 `TaskToolbar/index.tsx` 定义 `function TaskToolbar` 并写 `export default TaskToolbar`。列表入口通过 `import TaskToolbar from './TaskToolbar/index.js'` 引入它。原路径将列表的默认导出转为调用方已有的具名导出。
+各组合入口使用与目录同名的具名函数。例如 `TaskToolbar/index.tsx` 定义 `function TaskToolbar` 并写 `export default memo(TaskToolbar)`。列表入口通过 `import TaskToolbar from './TaskToolbar/index.js'` 引入它，末尾写 `export default memo(TaskList)`。原路径将列表的默认导出转为调用方已有的具名导出，无需再次包裹。
 
 ```ts
 // TaskList.tsx

@@ -39,7 +39,8 @@ description: 设计或评审前端目录、文件命名和功能模块边界。�
 
 - **同类模块的集合用复数**，如 `pages/`、`containers/`、`components/`、`services/`、`hooks/` 和 `utils/`。即使当前只有一个成员，仍按目录职责命名。
 - **整体系统或抽象层用单数**。全局状态层统一用 `store/`，多个业务域可分到 `store/features/` 下。应用装配、领域规则和配置可分别用 `app/`、`domain/` 和 `config/`。
-- **具体模块按语义命名**。职责目录用小写，组件及其同名目录用 PascalCase，如 `containers/TaskList/TaskList.tsx`。页面和具名布局可用 `ProjectPage.tsx`、`WorkspaceLayout.tsx`。业务域保留自然英文名称，如 `tasks/`、`settings/`。
+- **具体模块按语义命名**。职责目录用小写，组件和业务组件目录用 PascalCase。简单组件可用 `containers/TaskList.tsx`，独立业务目录用 `containers/TaskList/index.tsx` 组合子组件。页面和具名布局可用 `ProjectPage.tsx`、`WorkspaceLayout.tsx`。业务域保留自然英文名称，如 `tasks/`、`settings/`。
+- **按文件区分主组件和子组件**。组件用具名函数定义，目录入口的函数与目录同名。默认从 React 导入 `memo`，在文件末尾写 `export default memo(A)`，同文件其他公开子组件下一行写 `export { B, C }`，不额外包裹 `memo`。私有子组件不导出。独立文件的主组件同样遵循默认规则。聚合导出可用 `index.ts`，保留原有公开路径与导出契约。
 - **文件名表达文件的作用**。挂载入口用 `main.tsx`，根组件用 `App.tsx`，单一布局入口用 `layout.tsx`。路由表用 `routes.ts`，独立创建路由器实例时可用 `router.ts`。普通逻辑文件用小写开头的名称，Hook 以 `use` 开头，如 `useTaskList.ts`。
 
 ## 按职责定位代码

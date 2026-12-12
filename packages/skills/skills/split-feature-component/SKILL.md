@@ -17,9 +17,9 @@ description: 按业务职责拆分或评审 React 功能组件与容器。用于
 
 ## 业务组件的目录入口
 
-优先沿用仓库同类模块的命名、导出和解析规则，保留现有公开接口。缺少明确约定时，业务组件形成独立目录后，默认推荐由 `index.tsx` 直接组合子组件。用与目录同名的具名函数定义组件，再用 `export default` 导出，例如 `TaskList/index.tsx` 中定义 `function TaskList` 并写 `export default TaskList`。
+优先沿用仓库同类模块的命名、导出和解析规则，保留现有公开接口。缺少明确约定时，业务组件形成独立目录后，由 `index.tsx` 直接组合子组件。用与目录同名的具名函数定义组件，例如 `TaskList/index.tsx` 中定义 `function TaskList`，在文件末尾写 `export default memo(TaskList)`。
 
-简单子组件可继续使用 `TaskRow.tsx` 等具名文件。仅需聚合导出时可用 `index.ts`，避免为同一目录额外创建与 `index.tsx` 并存的转发入口。
+按文件判断主组件。默认从 React 导入 `memo`，文件末尾写 `export default memo(A)`，同文件其他公开子组件下一行写 `export { B, C }`，不额外包裹 `memo`，私有子组件不导出。拆成独立文件的 `TaskRow.tsx` 默认写 `export default memo(TaskRow)`。仅聚合导出时可用 `index.ts`，避免与同目录的 `index.tsx` 重复。
 
 ## 规模检查
 
